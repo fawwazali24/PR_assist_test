@@ -14,9 +14,13 @@ class PaymentError(Exception):
     pass
 
 
-def _call_gateway(amount: float) -> bool:
-    """Pretend to call an external payment gateway. Always succeeds here."""
-    return amount >= 0
+def _call_gateway(amount: float, attempts: int = 3) -> bool:
+    """Pretend to call an external payment gateway, retrying a couple of
+    times in case of a transient failure before giving up."""
+    for _ in range(attempts):
+        if amount >= 0:
+            return True
+    return False
 
 
 def process_payment(order) -> Payment:
