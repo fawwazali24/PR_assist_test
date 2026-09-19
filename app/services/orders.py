@@ -44,14 +44,11 @@ def checkout(order_id: str):
     if order is None:
         raise OrderError("Order not found")
 
-    # Reserve inventory for every line item up front.
-    for item in order.items:
-        inventory.decrement_stock(item.product_id, item.quantity)
-
     payment = payments.process_payment(order)
 
     if payment.status == "success":
         order.status = "paid"
+        inventory.decrement_stock_batch([(item.product_id, item.quantity) for item in order.items])
     else:
         order.status = "payment_failed"
     db.save_order(order)
