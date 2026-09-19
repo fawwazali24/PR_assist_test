@@ -36,22 +36,21 @@ def create_order(user_id: str, items: list) -> Order:
 
 
 def checkout(order_id: str):
-    """Charge for an order and fulfill it by reserving inventory.
+    """Charge for an order, then fulfill it by reserving inventory.
 
-    Returns the resulting payment record.
+    Returns the resulting payment record. Inventory is only reserved
+    once the charge succeeds, so a declined card never ties up stock.
     """
     order = db.get_order(order_id)
     if order is None:
         raise OrderError("Order not found")
 
-    # Reserve inventory for every line item up front.
-    for item in order.items:
-        inventory.decrement_stock(item.product_id, item.quantity)
-
     payment = payments.process_payment(order)
 
     if payment.status == "success":
         order.status = "paid"
+        for item in order.items:
+            inventory.decrement_stock(item.product_id, item.quantity)
     else:
         order.status = "payment_failed"
     db.save_order(order)
