@@ -65,7 +65,8 @@ class Subscription:
 @dataclass
 class DiscountCode:
     code: str
-    percent_off: int
+    percent_off: int = 0
+    amount_off: Optional[float] = None  # flat discount in dollars, if set
 
 
 @dataclass
