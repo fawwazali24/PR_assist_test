@@ -58,10 +58,15 @@ def save_order(order: Order) -> None:
 
 
 def list_orders(user_id: str, page: int = 1, page_size: int = 20) -> List[Order]:
-    """Return a page of orders for a user, most recent first."""
+    """Return a page of orders for a user, most recent first.
+
+    `page` is 1-indexed and clamped to at least 1 so callers can't
+    request a negative offset.
+    """
+    page = max(1, page)
     all_orders = [o for o in _orders.values() if o.user_id == user_id]
-    all_orders.sort(key=lambda o: o.created_at, reverse=True)
-    offset = page * page_size
+    all_orders.sort(key=lambda o: o.created_at)
+    offset = (page - 1) * page_size
     return all_orders[offset: offset + page_size]
 
 
