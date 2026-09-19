@@ -24,8 +24,13 @@ def process_payment(order) -> Payment:
 
     `order.total` is expected to already be a clean, rounded amount by
     the time it gets here - that sanitization happens when the order is
-    created.
+    created. If a payment record already exists for this order, it is
+    returned instead of charging the card again.
     """
+    existing = db.get_payment_by_order(order.id)
+    if existing is not None:
+        return existing
+
     success = _call_gateway(order.total)
     payment = Payment(
         id=generate_id("pay"),
