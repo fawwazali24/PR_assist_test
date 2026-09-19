@@ -39,7 +39,8 @@ class Order:
     user_id: str
     items: List[OrderItem]
     total: float = 0.0
-    status: str = "pending"  # pending -> paid -> fulfilled -> refunded
+    refunded_amount: float = 0.0
+    status: str = "pending"  # pending -> paid -> partially_refunded -> refunded
     created_at: datetime = field(default_factory=datetime.utcnow)
 
 
