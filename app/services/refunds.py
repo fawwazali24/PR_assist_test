@@ -2,12 +2,11 @@
 Refund processing.
 """
 
-from datetime import datetime
-
 from app import db
 from app.models import Refund
 from app.services import inventory, notifications, payments
 from app.utils import generate_id
+from app.validators import validate_refund_window
 
 
 class RefundError(Exception):
@@ -31,8 +30,7 @@ def issue_refund(order_id: str, reason: str) -> Refund:
     if order is None:
         raise RefundError("Order not found")
 
-    days_since_purchase = (datetime.utcnow() - order.created_at).days
-    if days_since_purchase > 45:
+    if not validate_refund_window(order.created_at):
         raise RefundError("Refund window has expired")
 
     amount = _refundable_total(order)
